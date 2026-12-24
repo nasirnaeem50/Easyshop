@@ -2,17 +2,9 @@ import mongoose from "mongoose";
 import { connectToDatabase } from "../db.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
-import { getOptionalUserId } from "../middleware/auth.js";
 
 export async function createOrder(req, res, next) {
   try {
-    let userId;
-    try {
-      userId = getOptionalUserId(req);
-    } catch {
-      return res.status(401).json({ message: "Please sign in again to place this order." });
-    }
-
     await connectToDatabase();
 
     const { name, email, address } = req.body.customer ?? {};
@@ -59,7 +51,7 @@ export async function createOrder(req, res, next) {
 
     const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const order = await Order.create({
-      user: userId,
+      user: req.userId,
       customer: { name: name.trim(), email: email.trim(), address: address.trim() },
       items,
       total,

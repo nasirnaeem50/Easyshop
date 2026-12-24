@@ -4,7 +4,7 @@ import { requireUser } from "../middleware/auth.js";
 
 const router = express.Router();
 
-router.post("/orders", createOrder);
+router.post("/orders", requireUser, createOrder);
 router.get("/account/orders", requireUser, listAccountOrders);
 
 export default router;

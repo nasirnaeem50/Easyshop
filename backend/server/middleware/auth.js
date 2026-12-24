@@ -20,17 +20,6 @@ function verifyUserToken(token) {
   return payload;
 }
 
-export function getOptionalUserId(req) {
-  const authorization = req.get("authorization");
-  if (!authorization) return null;
-
-  const payload = verifyUserToken(readBearerToken(req));
-  if (typeof payload.sub !== "string" || !mongoose.isValidObjectId(payload.sub)) {
-    throw new Error("Invalid customer token.");
-  }
-  return payload.sub;
-}
-
 export function requireUser(req, res, next) {
   try {
     const payload = verifyUserToken(readBearerToken(req));
@@ -62,5 +51,3 @@ export function requireAdmin(req, res, next) {
     return res.status(401).json({ message: "Please sign in as an administrator." });
   }
 }
-
-export { verifyUserToken };

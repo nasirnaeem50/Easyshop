@@ -85,4 +85,4 @@ npm run hash-admin-password
 
 The password prompt is hidden and requires a password between 12 and 72 UTF-8 bytes. Put the printed hash and secrets directly into your local `backend/.env` and Vercel's backend environment variables; never commit them or paste them into chat. After changing Vercel variables, redeploy the backend.
 
-Customers can create an account or sign in from the storefront's **Account** button. Passwords are stored as bcrypt hashes. Orders placed while signed in are associated with that account and appear in its order history. Set `JWT_SECRET` in the backend environment before enabling registration and sign-in.
+Customers must create an account or sign in before checkout. Successful sign-in returns them to checkout, and orders are associated with that account and appear in its order history. Passwords are stored as bcrypt hashes. Set `JWT_SECRET` in the backend environment before enabling registration and sign-in.

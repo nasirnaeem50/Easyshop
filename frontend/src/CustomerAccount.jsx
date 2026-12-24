@@ -4,7 +4,7 @@ import { ArrowRight, LogOut, X } from "lucide-react";
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 const money = (value) => `$${Number(value || 0).toFixed(2)}`;
 
-function CustomerAccount({ token, user, onAuth, onLogout, onClose }) {
+function CustomerAccount({ token, user, onAuth, onLogout, onClose, checkoutRequired = false }) {
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState(user?.email || "");
@@ -117,7 +117,11 @@ function CustomerAccount({ token, user, onAuth, onLogout, onClose }) {
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-moss">A little more personal</p>
             <h2 id="account-title" className="mt-1 font-display text-3xl">{mode === "login" ? "Welcome back." : "Create your account."}</h2>
             <p className="mt-2 text-xs leading-5 text-ink/55">
-              {mode === "login" ? "Sign in to see orders placed with your account." : "Keep track of your EasyShop orders in one place."}
+              {checkoutRequired
+                ? "Create an account or sign in before placing your order."
+                : mode === "login"
+                  ? "Sign in to see orders placed with your account."
+                  : "Keep track of your EasyShop orders in one place."}
             </p>
             <form onSubmit={submit} className="mt-6 grid gap-3">
               {mode === "register" && (

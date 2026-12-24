@@ -36,6 +36,7 @@ function App() {
   });
   const [cartOpen, setCartOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [checkoutPendingAuth, setCheckoutPendingAuth] = useState(false);
   const [accountToken, setAccountToken] = useState(() => sessionStorage.getItem("easyshop-customer-token") || "");
   const [accountUser, setAccountUser] = useState(() => {
     try {
@@ -50,7 +51,11 @@ function App() {
   const [apiNotice, setApiNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [orderComplete, setOrderComplete] = useState(false);
-  const [customer, setCustomer] = useState({ name: "", email: "", address: "" });
+  const [customer, setCustomer] = useState({
+    name: accountUser?.name || "",
+    email: accountUser?.email || "",
+    address: "",
+  });
 
   useEffect(() => {
     fetch(`${API_BASE}/api/products`)
@@ -126,13 +131,21 @@ function App() {
 
   async function placeOrder(event) {
     event.preventDefault();
+    if (!accountToken) {
+      setCheckoutOpen(false);
+      setCheckoutPendingAuth(true);
+      setAccountOpen(true);
+      setToast("Create an account or sign in before placing your order.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       const response = await fetch(`${API_BASE}/api/orders`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(accountToken ? { Authorization: `Bearer ${accountToken}` } : {}),
+          Authorization: `Bearer ${accountToken}`,
         },
         body: JSON.stringify({
           customer,
@@ -157,6 +170,13 @@ function App() {
   function startCheckout() {
     setCartOpen(false);
     setOrderComplete(false);
+    if (!accountToken) {
+      setCheckoutPendingAuth(true);
+      setAccountOpen(true);
+      setToast("Create an account or sign in to continue to checkout.");
+      return;
+    }
+    setCheckoutPendingAuth(false);
     setCheckoutOpen(true);
   }
 
@@ -421,10 +441,23 @@ function App() {
             setAccountToken(token);
             setAccountUser(user);
             setAccountOpen(false);
+            setCustomer((current) => ({
+              ...current,
+              name: user.name,
+              email: user.email,
+            }));
+            if (checkoutPendingAuth) {
+              setCheckoutPendingAuth(false);
+              setCheckoutOpen(true);
+            }
             setToast("You're signed in");
           }}
           onLogout={signOutCustomer}
-          onClose={() => setAccountOpen(false)}
+          checkoutRequired={checkoutPendingAuth}
+          onClose={() => {
+            setAccountOpen(false);
+            setCheckoutPendingAuth(false);
+          }}
         />
       )}
 
