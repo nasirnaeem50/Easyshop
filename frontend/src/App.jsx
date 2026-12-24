@@ -342,7 +342,10 @@ function App() {
           <p className="max-w-[290px] text-xs leading-5 text-white/55">A few good things for your everyday. Thoughtfully picked, always.</p>
           <div className="md:text-right"><p className="text-xs font-medium">Stay in the know</p><p className="mt-1 text-[10px] text-white/45">Little notes, lovely finds. No noise.</p><div className="mt-3 flex max-w-[290px] border-b border-white/30 pb-2 md:ml-auto"><input className="w-full bg-transparent text-xs outline-none placeholder:text-white/40" placeholder="Your email address" type="email" /><button className="text-white/70 hover:text-white" aria-label="Subscribe"><ArrowRight size={16} /></button></div></div>
         </div>
-        <div className="border-t border-white/10 px-5 py-4 text-center text-[9px] text-white/35 sm:px-8">© 2026 EasyShop. Made for the everyday.</div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-4 text-[9px] text-white/35 sm:px-8">
+          <span>© 2026 EasyShop. Made for the everyday.</span>
+          <a href="/admin" className="transition hover:text-white/80">Admin</a>
+        </div>
       </footer>
 
       {cartOpen && (

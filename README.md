@@ -36,6 +36,8 @@ EasyShop is a small MERN storefront organized as a monorepo:
 
    The seed command does not overwrite existing products.
 
+   You can also run `npm run seed` from inside `backend/`. Run the command once; don't paste it twice.
+
 The storefront can show preview products without a database connection, but placing orders requires MongoDB.
 
 ## Deploy to Vercel
@@ -57,3 +59,22 @@ Deploy each directory as a separate Vercel project from the same GitHub reposito
 Add your Vercel frontend origin to MongoDB Atlas network access as needed. Never commit `.env` files or put database credentials in frontend variables.
 
 The checkout is a demonstration flow only; it does not collect payment details or process payments.
+
+## Admin dashboard
+
+Open `/admin` on the frontend to sign in and view store stats, recent orders, and inventory. Admins can update order status.
+
+Set these variables in `backend/.env` for local use and in the backend Vercel project's environment settings for deployment:
+
+- `ADMIN_EMAIL` — administrator sign-in email
+- `ADMIN_PASSWORD_HASH` — bcrypt hash of a fresh admin password
+- `ADMIN_JWT_SECRET` — a private random signing key
+
+Generate the hash and JWT secret locally from an interactive terminal:
+
+```sh
+cd backend
+npm run hash-admin-password
+```
+
+The password prompt is hidden and requires a password between 12 and 72 UTF-8 bytes. Put the printed hash and secret directly into your local `backend/.env` and Vercel's backend environment variables; never commit them or paste them into chat. After changing Vercel variables, redeploy the backend.
