@@ -34,7 +34,7 @@ EasyShop is a small MERN storefront organized as a monorepo:
    npm run seed
    ```
 
-   The seed command does not overwrite existing products.
+   The seed command inserts missing sample products by name and leaves existing products, stock, and prices unchanged.
 
    You can also run `npm run seed` from inside `backend/`. Run the command once; don't paste it twice.
 

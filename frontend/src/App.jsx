@@ -420,6 +420,8 @@ function App() {
             sessionStorage.setItem("easyshop-customer", JSON.stringify(user));
             setAccountToken(token);
             setAccountUser(user);
+            setAccountOpen(false);
+            setToast("You're signed in");
           }}
           onLogout={signOutCustomer}
           onClose={() => setAccountOpen(false)}
