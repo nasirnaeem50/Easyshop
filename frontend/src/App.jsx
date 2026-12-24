@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -12,9 +12,11 @@ import {
   SlidersHorizontal,
   Sparkles,
   Star,
+  UserRound,
   X,
 } from "lucide-react";
 import { catalog } from "./catalog.js";
+import CustomerAccount from "./CustomerAccount.jsx";
 
 const categories = ["All", "Home", "Accessories", "Lifestyle"];
 const money = (value) => `$${Number(value).toFixed(2)}`;
@@ -33,6 +35,15 @@ function App() {
     }
   });
   const [cartOpen, setCartOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [accountToken, setAccountToken] = useState(() => sessionStorage.getItem("easyshop-customer-token") || "");
+  const [accountUser, setAccountUser] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("easyshop-customer") || "null");
+    } catch {
+      return null;
+    }
+  });
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState("");
@@ -82,6 +93,13 @@ function App() {
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
   const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
 
+  const signOutCustomer = useCallback(() => {
+    sessionStorage.removeItem("easyshop-customer-token");
+    sessionStorage.removeItem("easyshop-customer");
+    setAccountToken("");
+    setAccountUser(null);
+  }, []);
+
   function addToCart(product) {
     const productId = product._id || product.name;
     setCart((items) => {
@@ -112,7 +130,10 @@ function App() {
     try {
       const response = await fetch(`${API_BASE}/api/orders`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(accountToken ? { Authorization: `Bearer ${accountToken}` } : {}),
+        },
         body: JSON.stringify({
           customer,
           items: cart.map((item) => ({
@@ -178,6 +199,14 @@ function App() {
                 }}
               />
             </label>
+            <button
+              onClick={() => setAccountOpen(true)}
+              className="flex h-10 items-center gap-2 rounded-full px-2 text-ink/70 transition hover:bg-white hover:text-ink"
+              aria-label={accountUser ? `Account for ${accountUser.email}` : "Sign in or create an account"}
+            >
+              <UserRound size={18} strokeWidth={1.7} />
+              <span className="hidden text-[11px] sm:inline">{accountUser ? accountUser.name.split(" ")[0] : "Account"}</span>
+            </button>
             <button
               onClick={() => setCartOpen(true)}
               className="relative grid h-10 w-10 place-items-center rounded-full transition hover:bg-white"
@@ -380,6 +409,21 @@ function App() {
             )}
           </aside>
         </div>
+      )}
+
+      {accountOpen && (
+        <CustomerAccount
+          token={accountToken}
+          user={accountUser}
+          onAuth={(token, user) => {
+            sessionStorage.setItem("easyshop-customer-token", token);
+            sessionStorage.setItem("easyshop-customer", JSON.stringify(user));
+            setAccountToken(token);
+            setAccountUser(user);
+          }}
+          onLogout={signOutCustomer}
+          onClose={() => setAccountOpen(false)}
+        />
       )}
 
       {checkoutOpen && (

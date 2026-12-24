@@ -69,6 +69,7 @@ Set these variables in `backend/.env` for local use and in the backend Vercel pr
 - `ADMIN_EMAIL` — administrator sign-in email
 - `ADMIN_PASSWORD_HASH` — bcrypt hash of a fresh admin password
 - `ADMIN_JWT_SECRET` — a private random signing key
+- `JWT_SECRET` — a separate private signing key for customer sessions
 
 Generate the hash and JWT secret locally from an interactive terminal:
 
@@ -77,4 +78,6 @@ cd backend
 npm run hash-admin-password
 ```
 
-The password prompt is hidden and requires a password between 12 and 72 UTF-8 bytes. Put the printed hash and secret directly into your local `backend/.env` and Vercel's backend environment variables; never commit them or paste them into chat. After changing Vercel variables, redeploy the backend.
+The password prompt is hidden and requires a password between 12 and 72 UTF-8 bytes. Put the printed hash and secrets directly into your local `backend/.env` and Vercel's backend environment variables; never commit them or paste them into chat. After changing Vercel variables, redeploy the backend.
+
+Customers can create an account or sign in from the storefront's **Account** button. Passwords are stored as bcrypt hashes. Orders placed while signed in are associated with that account and appear in its order history. Set `JWT_SECRET` in the backend environment before enabling registration and sign-in.

@@ -57,8 +57,11 @@ try {
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const jwtSecret = randomBytes(32).toString("base64url");
-  stdout.write(`ADMIN_PASSWORD_HASH=${passwordHash}\nADMIN_JWT_SECRET=${jwtSecret}\n`);
+  const adminJwtSecret = randomBytes(32).toString("base64url");
+  const customerJwtSecret = randomBytes(32).toString("base64url");
+  stdout.write(
+    `ADMIN_PASSWORD_HASH=${passwordHash}\nADMIN_JWT_SECRET=${adminJwtSecret}\nJWT_SECRET=${customerJwtSecret}\n`,
+  );
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
