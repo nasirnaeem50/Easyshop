@@ -1,0 +1,98 @@
+export const catalog = [
+  {
+    name: "Everyday Ceramic Mug",
+    category: "Home",
+    price: 24,
+    previousPrice: 32,
+    image:
+      "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=900&q=85",
+    badge: "Bestseller",
+    description: "A hand-finished stoneware mug made for slow mornings and second cups.",
+    rating: 4.9,
+    stock: 28,
+  },
+  {
+    name: "Canvas Weekender",
+    category: "Accessories",
+    price: 68,
+    previousPrice: null,
+    image:
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85",
+    badge: "New",
+    description: "A roomy, durable carryall for the overnight trip or the everyday commute.",
+    rating: 4.8,
+    stock: 16,
+  },
+  {
+    name: "Soft Knit Throw",
+    category: "Home",
+    price: 84,
+    previousPrice: 105,
+    image:
+      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85",
+    badge: "Sale",
+    description: "An easy-to-layer, wonderfully soft throw woven from recycled cotton.",
+    rating: 4.9,
+    stock: 12,
+  },
+  {
+    name: "Daily Carry Bottle",
+    category: "Lifestyle",
+    price: 36,
+    previousPrice: null,
+    image:
+      "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=85",
+    badge: "",
+    description: "A leak-proof stainless steel bottle that keeps your drink just right.",
+    rating: 4.7,
+    stock: 35,
+  },
+  {
+    name: "Weekend Sunglasses",
+    category: "Accessories",
+    price: 52,
+    previousPrice: null,
+    image:
+      "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=85",
+    badge: "Staff pick",
+    description: "Classic acetate frames with UV400 lenses and a comfortable everyday fit.",
+    rating: 4.8,
+    stock: 21,
+  },
+  {
+    name: "Minimal Desk Lamp",
+    category: "Home",
+    price: 96,
+    previousPrice: null,
+    image:
+      "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85",
+    badge: "",
+    description: "A sculptural, adjustable light to bring a little calm to your workspace.",
+    rating: 4.9,
+    stock: 9,
+  },
+  {
+    name: "Daily Journal Set",
+    category: "Lifestyle",
+    price: 28,
+    previousPrice: null,
+    image:
+      "https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=900&q=85",
+    badge: "",
+    description: "Two thoughtfully made notebooks for big ideas and little lists.",
+    rating: 4.6,
+    stock: 40,
+  },
+  {
+    name: "Essential Tote",
+    category: "Accessories",
+    price: 42,
+    previousPrice: 54,
+    image:
+      "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=900&q=85",
+    badge: "Sale",
+    description: "A sturdy organic cotton tote with plenty of room for all your essentials.",
+    rating: 4.8,
+    stock: 18,
+  },
+];

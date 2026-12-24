@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.vercel/
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets/
+credentials.json
+*_credentials.json
+.npmrc
+npm-debug.log*
