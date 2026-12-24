@@ -3,7 +3,7 @@
 EasyShop is a small MERN storefront organized as a monorepo:
 
 - `frontend/` — React, Vite, and Tailwind storefront
-- `backend/` — Express API, MongoDB models, and seed script
+- `backend/` — Express API, controllers, routes, MongoDB models, and seed script
 
 ## Requirements
 
@@ -39,6 +39,11 @@ EasyShop is a small MERN storefront organized as a monorepo:
    You can also run `npm run seed` from inside `backend/`. Run the command once; don't paste it twice.
 
 The storefront can show preview products without a database connection, but placing orders requires MongoDB.
+
+Backend API handlers are organized under `backend/server/controllers/` and
+`backend/server/routes/`. User, product, and order schemas are in
+`backend/server/models/`; the admin dashboard API is handled by the admin
+controller and is displayed at `/admin` in the frontend.
 
 ## Deploy to Vercel
 
