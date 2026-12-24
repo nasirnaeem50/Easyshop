@@ -73,6 +73,79 @@ export async function getDashboard(_req, res, next) {
   }
 }
 
+export async function createProduct(req, res, next) {
+  try {
+    const { name, category, price, previousPrice, image, badge, description, rating, stock } =
+      req.body;
+    const trimmedName = typeof name === "string" ? name.trim() : "";
+    const trimmedDescription = typeof description === "string" ? description.trim() : "";
+    let imageUrl;
+
+    try {
+      imageUrl = new URL(image);
+    } catch {
+      return res.status(400).json({ message: "Enter a valid product image URL." });
+    }
+
+    if (
+      !trimmedName ||
+      trimmedName.length > 120 ||
+      !["Home", "Accessories", "Lifestyle"].includes(category) ||
+      typeof price !== "number" ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      (previousPrice !== null &&
+        previousPrice !== undefined &&
+        (typeof previousPrice !== "number" ||
+          !Number.isFinite(previousPrice) ||
+          previousPrice < 0)) ||
+      imageUrl.protocol !== "https:" ||
+      trimmedDescription.length < 5 ||
+      trimmedDescription.length > 1000 ||
+      (badge !== undefined && (typeof badge !== "string" || badge.length > 40)) ||
+      (rating !== undefined &&
+        (typeof rating !== "number" || !Number.isFinite(rating) || rating < 0 || rating > 5)) ||
+      !Number.isInteger(stock) ||
+      stock < 0
+    ) {
+      return res.status(400).json({
+        message:
+          "Check the product name, category, price, HTTPS image URL, description, rating, and stock.",
+      });
+    }
+
+    await connectToDatabase();
+    const product = await Product.create({
+      name: trimmedName,
+      category,
+      price,
+      previousPrice: previousPrice ?? null,
+      image: imageUrl.href,
+      badge: badge?.trim() || "",
+      description: trimmedDescription,
+      rating: rating ?? 5,
+      stock,
+    });
+
+    return res.status(201).json({
+      product: {
+        _id: product.id,
+        name: product.name,
+        category: product.category,
+        price: product.price,
+        previousPrice: product.previousPrice,
+        image: product.image,
+        badge: product.badge,
+        description: product.description,
+        rating: product.rating,
+        stock: product.stock,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function updateOrderStatus(req, res, next) {
   try {
     const { status } = req.body;

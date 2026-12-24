@@ -1,6 +1,7 @@
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import {
+  createProduct,
   getDashboard,
   loginAdmin,
   updateOrderStatus,
@@ -17,6 +18,7 @@ const adminLoginLimiter = rateLimit({
 
 router.post("/login", adminLoginLimiter, loginAdmin);
 router.get("/dashboard", requireAdmin, getDashboard);
+router.post("/products", requireAdmin, createProduct);
 router.patch("/orders/:orderId/status", requireAdmin, updateOrderStatus);
 
 export default router;

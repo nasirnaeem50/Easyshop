@@ -10,6 +10,7 @@ import {
   Menu,
   Package,
   PackageCheck,
+  Plus,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -22,6 +23,17 @@ import {
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 const TOKEN_KEY = "easyshop-admin-token";
 const money = (value) => `$${Number(value || 0).toFixed(2)}`;
+const emptyProduct = {
+  name: "",
+  category: "Home",
+  price: "",
+  previousPrice: "",
+  image: "",
+  badge: "",
+  description: "",
+  rating: "5",
+  stock: "0",
+};
 const navItems = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "orders", label: "Orders", icon: ShoppingCart },
@@ -37,6 +49,10 @@ function Admin() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [productFormOpen, setProductFormOpen] = useState(false);
+  const [productSubmitting, setProductSubmitting] = useState(false);
+  const [productNotice, setProductNotice] = useState("");
+  const [productForm, setProductForm] = useState(emptyProduct);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [error, setError] = useState("");
 
@@ -132,6 +148,43 @@ function Admin() {
       await loadDashboard();
     } catch (requestError) {
       setError(requestError.message);
+    }
+  }
+
+  async function createProduct(event) {
+    event.preventDefault();
+    setProductSubmitting(true);
+    setError("");
+    setProductNotice("");
+    try {
+      const response = await fetch(`${API_BASE}/api/admin/products`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          ...productForm,
+          price: Number(productForm.price),
+          previousPrice: productForm.previousPrice === "" ? null : Number(productForm.previousPrice),
+          rating: Number(productForm.rating),
+          stock: Number(productForm.stock),
+        }),
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        signOut();
+        throw new Error("Your admin session expired. Please sign in again.");
+      }
+      if (!response.ok) throw new Error(result.message || "Could not add the product.");
+      setProductForm(emptyProduct);
+      setProductFormOpen(false);
+      setProductNotice(`${result.product.name} was added to your catalog.`);
+      await loadDashboard();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setProductSubmitting(false);
     }
   }
 
@@ -378,13 +431,47 @@ function Admin() {
               )}
 
               {activeView === "products" && (
-                <section className="overflow-hidden rounded-2xl border border-black/[0.06] bg-white">
-                  <SectionHeading title="Product catalog" description={`${data.products.length} products in your store`} />
-                  <div className="border-b border-black/[0.05] px-4 py-3 sm:px-5">
-                    <SearchField value={search} onChange={setSearch} placeholder="Search product or category..." />
-                  </div>
-                  <ProductsTable products={visibleProducts} />
-                </section>
+                <>
+                  {productNotice && (
+                    <p role="status" className="mb-4 rounded-lg bg-sage px-4 py-3 text-xs text-moss">
+                      {productNotice}
+                    </p>
+                  )}
+                  {productFormOpen && (
+                    <ProductForm
+                      values={productForm}
+                      onChange={(field, value) =>
+                        setProductForm((current) => ({ ...current, [field]: value }))
+                      }
+                      onSubmit={createProduct}
+                      onCancel={() => setProductFormOpen(false)}
+                      submitting={productSubmitting}
+                    />
+                  )}
+                  <section className="overflow-hidden rounded-2xl border border-black/[0.06] bg-white">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-5 py-4">
+                      <div>
+                        <h2 className="text-sm font-semibold">Product catalog</h2>
+                        <p className="mt-1 text-[10px] text-ink/40">{data.stats.productCount} products in your store</p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setProductFormOpen((open) => !open);
+                          setProductNotice("");
+                          setError("");
+                        }}
+                        className="inline-flex items-center gap-2 rounded-full bg-moss px-4 py-2.5 text-[10px] font-medium text-white transition hover:bg-ink"
+                      >
+                        {productFormOpen ? <X size={13} /> : <Plus size={13} />}
+                        {productFormOpen ? "Close form" : "Add product"}
+                      </button>
+                    </div>
+                    <div className="border-b border-black/[0.05] px-4 py-3 sm:px-5">
+                      <SearchField value={search} onChange={setSearch} placeholder="Search product or category..." />
+                    </div>
+                    <ProductsTable products={visibleProducts} />
+                  </section>
+                </>
               )}
             </>
           ) : null}
@@ -531,6 +618,85 @@ function ProductsTable({ products }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function ProductForm({ values, onChange, onSubmit, onCancel, submitting }) {
+  const fields = [
+    { name: "name", label: "Product name", type: "text", required: true, maxLength: 120 },
+    { name: "price", label: "Price", type: "number", required: true, min: 0, step: "0.01" },
+    { name: "previousPrice", label: "Previous price", type: "number", min: 0, step: "0.01" },
+    { name: "image", label: "Image URL (HTTPS)", type: "url", required: true },
+    { name: "badge", label: "Badge (optional)", type: "text", maxLength: 40 },
+    { name: "rating", label: "Rating", type: "number", required: true, min: 0, max: 5, step: "0.1" },
+    { name: "stock", label: "Stock quantity", type: "number", required: true, min: 0, step: "1" },
+  ];
+
+  return (
+    <form onSubmit={onSubmit} className="mb-5 rounded-2xl border border-black/[0.06] bg-white p-5 sm:p-6">
+      <div className="mb-5">
+        <h2 className="text-sm font-semibold">Add a product</h2>
+        <p className="mt-1 text-[10px] text-ink/45">New items are saved to the catalog and appear in the storefront.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {fields.map((field) => (
+          <label key={field.name} className="grid gap-1.5 text-[10px] font-medium text-ink/60">
+            {field.label}
+            <input
+              type={field.type}
+              required={field.required}
+              maxLength={field.maxLength}
+              min={field.min}
+              max={field.max}
+              step={field.step}
+              value={values[field.name]}
+              onChange={(event) => onChange(field.name, event.target.value)}
+              className="min-w-0 rounded-lg border border-black/10 bg-white px-3 py-2.5 text-xs text-ink outline-none transition focus:border-moss focus:ring-2 focus:ring-moss/10"
+            />
+          </label>
+        ))}
+        <label className="grid gap-1.5 text-[10px] font-medium text-ink/60">
+          Category
+          <select
+            required
+            value={values.category}
+            onChange={(event) => onChange("category", event.target.value)}
+            className="rounded-lg border border-black/10 bg-white px-3 py-2.5 text-xs text-ink outline-none focus:border-moss"
+          >
+            {["Home", "Accessories", "Lifestyle"].map((category) => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-1.5 text-[10px] font-medium text-ink/60 sm:col-span-2 lg:col-span-3">
+          Description
+          <textarea
+            required
+            minLength={5}
+            maxLength={1000}
+            rows={3}
+            value={values.description}
+            onChange={(event) => onChange("description", event.target.value)}
+            className="resize-y rounded-lg border border-black/10 bg-white px-3 py-2.5 text-xs text-ink outline-none focus:border-moss"
+          />
+        </label>
+      </div>
+      <div className="mt-5 flex flex-wrap justify-end gap-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded-full border border-black/10 px-4 py-2.5 text-[10px] font-medium text-ink/60 hover:text-ink"
+        >
+          Cancel
+        </button>
+        <button
+          disabled={submitting}
+          className="rounded-full bg-moss px-5 py-2.5 text-[10px] font-medium text-white transition hover:bg-ink disabled:cursor-wait disabled:opacity-60"
+        >
+          {submitting ? "Saving product..." : "Save product"}
+        </button>
+      </div>
+    </form>
   );
 }
 
