@@ -11,8 +11,11 @@ export async function connectToDatabase() {
   if (mongoose.connection.readyState !== 2) connectionPromise = undefined;
 
   if (!connectionPromise) {
+    const options = { serverSelectionTimeoutMS: 8000 };
+    if (process.env.MONGODB_DB) options.dbName = process.env.MONGODB_DB;
+
     connectionPromise = mongoose
-      .connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 8000 })
+      .connect(process.env.MONGODB_URI, options)
       .catch((error) => {
         connectionPromise = undefined;
         throw error;
